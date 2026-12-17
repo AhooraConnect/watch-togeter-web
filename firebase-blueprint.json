@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences for WatchTogether including nickname and UI language.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "nickname": { "type": "string", "description": "Display nickname in watch rooms (1-20 chars)." },
+        "languageCode": { "type": "string", "enum": ["en", "fa"], "description": "Preferred app language." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "nickname", "languageCode", "createdAt", "updatedAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Synchronized WatchTogether room holding playback state, video source, and members.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "UID of the room creator." },
+        "title": { "type": "string", "description": "Room code / title (1-32 chars)." },
+        "sourceUrl": { "type": "string", "description": "Direct HTTPS or Google Drive video URL." },
+        "sourceTitle": { "type": "string", "description": "Human-readable video title or filename." },
+        "sourceType": { "type": "string", "enum": ["NONE", "URL", "GDRIVE", "LOCAL"], "description": "Source kind." },
+        "playing": { "type": "boolean", "description": "Whether playback is currently active." },
+        "timeMs": { "type": "integer", "description": "Playback position in milliseconds at updatedAt." },
+        "lastActionBy": { "type": "string", "description": "Nickname of the user who triggered the last sync or source change." },
+        "lastActionText": { "type": "string", "description": "Short description of the last sync action." },
+        "memberUids": { "type": "array", "description": "Bounded list (<= 50) of member UIDs." },
+        "memberNames": { "type": "array", "description": "Bounded list (<= 50) of member nicknames." },
+        "memberCount": { "type": "integer", "description": "Current number of members in the room." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "sourceUrl",
+        "sourceTitle",
+        "sourceType",
+        "playing",
+        "timeMs",
+        "lastActionBy",
+        "lastActionText",
+        "memberUids",
+        "memberNames",
+        "memberCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "description": "Live chat or system event message inside a WatchTogether room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent room ID." },
+        "userId": { "type": "string", "description": "Author UID." },
+        "nick": { "type": "string", "description": "Author nickname (1-20 chars)." },
+        "text": { "type": "string", "description": "Message body (1-500 chars)." },
+        "kind": { "type": "string", "enum": ["CHAT", "SYS"], "description": "Chat message or system notice." },
+        "memberUids": { "type": "array", "description": "Denormalized member UIDs authorized to read this message." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["roomId", "userId", "nick", "text", "kind", "memberUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user WatchTogether profile and language settings."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Shared WatchTogether rooms synced across participants."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RoomMessage" },
+      "description": "Real-time room chat and system event log."
+    }
+  }
+}
